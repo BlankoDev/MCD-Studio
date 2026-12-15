@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>MCD Studio – conceptual data modeling</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="scripts/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>MCD Studio</h1>
+      <nav class="menuBar" aria-label="Application menu">
+        <div class="menuContainer">
+          <button class="menuToggle" id="fileMenuToggle" type="button" aria-haspopup="menu" aria-controls="fileMenu" aria-expanded="false" data-menu-toggle="fileMenu">File</button>
+          <div class="appMenu" id="fileMenu" role="menu" aria-label="File" hidden>
+            <button type="button" role="menuitem" data-menu-action="new">New model <kbd>Ctrl/⌘ N</kbd></button>
+            <div class="appMenuSeparator" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="import">Import… <kbd>Ctrl/⌘ O</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="export">Export… <kbd>Ctrl/⌘ S</kbd></button>
+          </div>
+        </div>
+        <div class="menuContainer">
+          <button class="menuToggle" id="editMenuToggle" type="button" aria-haspopup="menu" aria-controls="editMenu" aria-expanded="false" data-menu-toggle="editMenu">Edit</button>
+          <div class="appMenu" id="editMenu" role="menu" aria-label="Edit" hidden>
+            <button type="button" role="menuitem" data-menu-action="undo" disabled>Undo <kbd>Ctrl/⌘ Z</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="redo" disabled>Redo <kbd>Ctrl/⌘ Shift Z</kbd></button>
+            <div class="appMenuSeparator" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="add-entity">Add entity <kbd>E</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="add-association">Add association <kbd>A</kbd></button>
+            <div class="appMenuSeparator" role="separator"></div>
+            <button type="button" role="menuitem" data-menu-action="edit">Edit selected <kbd>F2</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="copy">Copy <kbd>Ctrl/⌘ C</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="cut">Cut <kbd>Ctrl/⌘ X</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="paste" disabled>Paste <kbd>Ctrl/⌘ V</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="duplicate">Duplicate <kbd>Ctrl/⌘ D</kbd></button>
+            <button type="button" role="menuitem" data-menu-action="delete">Delete <kbd>Del</kbd></button>
+            <div class="appMenuSeparator" role="separator"></div>
+            <div class="appMenuHint"><span>Move selected</span><kbd>Arrows / Shift+Arrows</kbd></div>
+            <button type="button" role="menuitem" data-menu-action="clean">Clean layout <kbd>Ctrl/⌘ Shift L</kbd></button>
+          </div>
+        </div>
+      </nav>
+      <span class="sp"></span>
+      <input id="importFile" type="file" accept=".json,application/json" hidden aria-label="Import model file">
+    </header>
+    <main>
+      <section id="cv" aria-label="Model canvas">
+        <div class="zoomControls" role="group" aria-label="Canvas zoom controls">
+          <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out (Ctrl + scroll or Ctrl/⌘ −)">−</button>
+          <span id="zoomLevel" aria-live="polite">100%</span>
+          <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in (Ctrl + scroll or Ctrl/⌘ +)">+</button>
+          <button id="zoomReset" type="button" aria-label="Reset zoom" title="Reset zoom (Ctrl/⌘ 0)">100%</button>
+        </div>
+        <svg id="sv" width="2400" height="1600" viewBox="0 0 2400 1600" aria-label="Data model diagram"></svg>
+      </section>
+      <aside id="outputPanel" aria-label="Model output">
+        <div class="outputHeader">
+          <div class="tabs" role="tablist" aria-label="Output format">
+            <button type="button" role="tab" aria-selected="true" data-t="mld" class="on">MLD</button>
+            <button type="button" role="tab" aria-selected="false" data-t="sql">SQL</button>
+            <button type="button" role="tab" aria-selected="false" data-t="js">JSON</button>
+          </div>
+          <button id="toggleOutput" type="button" aria-label="Collapse output panel" aria-expanded="true" title="Collapse output panel">›</button>
+        </div>
+        <div id="out" role="tabpanel"></div>
+        <textarea id="js" spellcheck="false" aria-label="JSON model"></textarea>
+        <div class="row"><button id="bCp" type="button">Copy</button><button id="bLd" type="button">Load JSON</button></div>
+      </aside>
+    </main>
+    <div id="contextMenu" class="contextMenu" role="menu" aria-label="Canvas actions" hidden>
+      <div class="contextMenuGroup" data-void-menu role="group" aria-label="Canvas actions">
+        <span class="contextMenuLabel">Add</span>
+        <button type="button" role="menuitem" data-context-action="add-entity">Entity</button>
+        <button type="button" role="menuitem" data-context-action="add-association">Association</button>
+        <button type="button" role="menuitem" data-context-action="paste" disabled>Paste</button>
+        <div class="contextMenuSeparator" role="separator"></div>
+        <button type="button" role="menuitem" data-context-action="clean">Clean</button>
+      </div>
+      <div class="contextMenuGroup" data-node-menu role="group" aria-label="Element actions" hidden>
+        <button type="button" role="menuitem" data-context-action="delete">Delete</button>
+        <button type="button" role="menuitem" data-context-action="copy">Copy</button>
+        <div class="contextMenuSeparator" role="separator"></div>
+        <button type="button" role="menuitem" data-context-action="edit">Edit</button>
+      </div>
+    </div>
+    <dialog id="nodeEditor" aria-labelledby="editorTitle">
+      <form id="editorForm">
+        <div class="dialogHeader">
+          <div><p class="eyebrow">MODEL ELEMENT</p><h2 id="editorTitle">Edit element</h2></div>
+          <button id="editorClose" class="iconButton" type="button" aria-label="Close editor">×</button>
+        </div>
+        <label class="fieldLabel" for="editorName">Name</label>
+        <input id="editorName" class="textField" required autocomplete="off">
+        <div class="attributesHeader">
+          <div><h3>Attributes</h3><p class="hint">Add fields and choose an identifier for entities.</p></div>
+          <button id="addAttribute" type="button">+ Add attribute</button>
+        </div>
+        <div id="attributeRows" class="attributeRows"></div>
+        <div id="associationTransform" class="transformationSection" hidden>
+          <div>
+            <h3>Association-to-Entity Transformation</h3>
+            <p class="hint">Convert this association into an entity. Its attributes will be kept and a primary identifier will be ensured.</p>
+          </div>
+          <button id="transformAssociation" type="button">Transform to Entity</button>
+        </div>
+        <div class="dialogActions">
+          <button id="editorCancel" type="button">Cancel</button>
+          <button class="primaryButton" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="cardinalityEditor" aria-labelledby="cardinalityTitle">
+      <form id="cardinalityForm">
+        <div class="dialogHeader">
+          <div><p class="eyebrow">RELATIONSHIP</p><h2 id="cardinalityTitle">Edit cardinality</h2></div>
+          <button id="cardinalityClose" class="iconButton" type="button" aria-label="Close cardinality editor">×</button>
+        </div>
+        <p class="hint">How many times can an occurrence of this entity take part in the association?</p>
+        <div class="cardinalityOptions">
+          <label><input type="radio" name="cardinality" value="0,1"> 0,1 <span>Optional, at most once</span></label>
+          <label><input type="radio" name="cardinality" value="1,1"> 1,1 <span>Exactly once</span></label>
+          <label><input type="radio" name="cardinality" value="0,N"> 0,N <span>Optional, any number</span></label>
+          <label><input type="radio" name="cardinality" value="1,N"> 1,N <span>At least once</span></label>
+        </div>
+        <div class="dialogActions">
+          <button id="cardinalityCancel" type="button">Cancel</button>
+          <button class="primaryButton" type="submit">Save cardinality</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

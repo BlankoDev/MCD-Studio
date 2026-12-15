@@ -1,0 +1,48 @@
+/* Base styles */
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 var(--font-sans);
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  font: 600 16px var(--font-serif);
+  margin: 0 10px 0 2px;
+}
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: var(--ink);
+}
+
+button {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--acc);
+}
+
+button.on {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
