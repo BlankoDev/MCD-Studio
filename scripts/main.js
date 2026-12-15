@@ -518,6 +518,22 @@ document.querySelectorAll('.menuToggle').forEach(toggle => {
   });
 });
 
+const brandLogo = $('#brandLogo');
+let logoClickCount = 0;
+let logoClickTimer;
+brandLogo.addEventListener('click', () => {
+  logoClickCount += 1;
+  window.clearTimeout(logoClickTimer);
+  if (logoClickCount >= 5) {
+    brandLogo.classList.add('upsideDown');
+    logoClickCount = 0;
+    return;
+  }
+  logoClickTimer = window.setTimeout(() => {
+    logoClickCount = 0;
+  }, 900);
+});
+
 document.querySelectorAll('.appMenu').forEach(menu => {
   menu.addEventListener('keydown', event => {
     const items = appMenuItems(menu);
