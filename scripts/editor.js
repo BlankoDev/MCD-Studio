@@ -34,6 +34,23 @@ export function createEditors({
   let cardinalitySession = 0;
   const pendingCardinalityClosures = [];
 
+  let memeLinks = {};
+  fetch(new URL('../memes.json', import.meta.url))
+    .then(response => {
+      if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+      return response.json();
+    })
+    .then(links => {
+      if (!links || typeof links !== 'object' || Array.isArray(links)) {
+        throw new TypeError('Expected an object mapping names to URLs');
+      }
+      memeLinks = links;
+    })
+    .catch(error => {
+      console.error('Unable to load memes.json', error);
+      notify('Unable to load memes.json', true);
+    });
+
   function addAttributeRow(container, attribute, isEntity) {
     const row = document.createElement('div');
     row.className = 'attributeRow';
@@ -314,9 +331,11 @@ export function createEditors({
     editorTarget.at = attributes.map(attribute =>
       `${attribute.id ? '#' : ''}${attribute.name} : ${attribute.type}${attribute.nn === false ? ' ?' : ''}`
     ).join('\n');
+    const memeUrl = editorIsNew ? memeLinks[editorTarget.name.toLowerCase()] : null;
     editorCommitted = true;
     refresh();
     closeEditor();
+    if (typeof memeUrl === 'string') window.open(memeUrl, '_blank', 'noopener,noreferrer');
   });
 
   return { openEditor, openEditorForNode, openCardinalityEditor };
